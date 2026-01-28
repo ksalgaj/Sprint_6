@@ -1,11 +1,11 @@
-from selenium.webdriver.remote.webdriver import WebDriver
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions
 from selenium.webdriver.common.by import By 
 from selenium.common.exceptions import ElementClickInterceptedException
 import allure
+from pages.base_page import BasePage 
 
-class MainPage:
+class MainPage(BasePage):
 
     faq_question = [
         (By.ID, "accordion__heading-0"),
@@ -29,28 +29,34 @@ class MainPage:
         (By.ID, "accordion__panel-7")
     ]
 
+    order_button_header = [By.XPATH, "//div[@class='Header_Nav__AGCXC']/button[text()='Заказать']"]
     order_button_main = [By.XPATH, "//button[contains(@class, 'Button_Middle')]"]
 
-    def __init__(self, driver: WebDriver):
-        self.driver = driver
-
-    @allure.step(f"Кликаем по вопросу FAQ")
+    @allure.step("Кликаем по вопросу FAQ")
     def click_faq_question(self, index):
-        element = WebDriverWait(self.driver, 5).until(expected_conditions.element_to_be_clickable(self.faq_question[index]))
-        self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", element)        
+        self.scroll_element(self.faq_question[index])
 
         try:
-            element.click()
+            self.click_button(self.faq_question[index]) 
         except ElementClickInterceptedException:
+            element = self.find_element(self.faq_question[index])
             self.driver.execute_script("arguments[0].click();", element)
 
-    @allure.step(f"Получаем текст ответа на вопрос FAQ")
+    @allure.step("Получаем текст ответа на вопрос FAQ")
     def get_faq_answer_text(self, index):
-        return WebDriverWait(self.driver, 5).until(expected_conditions.visibility_of_element_located(self.faq_answer[index])).text
+        return self.get_text(self.faq_answer[index])
     
     @allure.step("Кликаем по кнопке 'Заказать' на главной странице")
     def click_order_button_main(self):
-        order_button_el = WebDriverWait(self.driver, 5).until(expected_conditions.visibility_of_element_located(self.order_button_main))
-        self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", order_button_el)
-        order_button_el.click()
-        
+        self.scroll_element(self.order_button_main)
+        self.click_button(self.order_button_main)
+
+    @allure.step("Кликаем на кнопку 'Заказать' в хедере")
+    def click_order_button_header(self):
+        self.click_button(self.order_button_header)
+
+    def click_order_button(self, order_button):
+        if order_button == "order_button_header":
+            self.click_order_button_header()
+        elif order_button == "order_button_main":
+            self.click_order_button_main()

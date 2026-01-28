@@ -8,7 +8,6 @@ import allure
 from selenium.webdriver.remote.webdriver import WebDriver
 from pages.main_page import MainPage
 
-
 class TestFAQ:
 
     @allure.title("Проверка всех вопросов FAQ в разделе Вопросы о важном")
@@ -28,11 +27,9 @@ class TestFAQ:
              ids=[f"Вопрос {i+1}" for i in range(8)]
     )
     def test_faq(self, driver: WebDriver, index, expected_text):
-        
-        with allure.step(f"Открываем главную страницу"):
-            driver.get("https://qa-scooter.praktikum-services.ru")
 
         main_page = MainPage(driver)
+        main_page.open_main_page()
 
         main_page.click_faq_question(index)
 

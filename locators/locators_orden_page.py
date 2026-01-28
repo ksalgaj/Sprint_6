@@ -34,4 +34,6 @@ class OrderPageLocators:
     order_success_text = [By.XPATH, "//div[contains(@class, 'Order_ModalHeader') and contains(text(), 'Заказ оформлен')]"]
 
     order_status_button = [By.XPATH, "//button[text()='Посмотреть статус']"]
+
+    track_view_button = [By.XPATH, "//button[text()='Посмотреть']"]
     

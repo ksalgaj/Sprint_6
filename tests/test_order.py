@@ -6,10 +6,8 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 import pytest
 import allure
 from selenium.webdriver.remote.webdriver import WebDriver
-from pages.base_page import BasePage 
 from pages.main_page import MainPage
 from pages.order_page import OrderPage 
-from pages.track_page import TrackPage
 
 class TestOrder:
 
@@ -39,15 +37,6 @@ class TestOrder:
             "comment": "Позвонить перед доставкой"
         }
     ] 
-    
-    @staticmethod
-    def click_order_button(driver, order_button):
-        if order_button == "order_button_header":
-            base_page = BasePage(driver)
-            base_page.click_order_button_header()
-        elif order_button == "order_button_main":
-            main_page = MainPage(driver)
-            main_page.click_order_button_main()
 
 
     @allure.title("Заказ самоката")
@@ -58,14 +47,11 @@ class TestOrder:
     ])
     def test_order(self, driver: WebDriver, order_data, order_button):
 
-        with allure.step("Открываем главную страницу"):
-            driver.get("https://qa-scooter.praktikum-services.ru")
-
-        self.click_order_button(driver, order_button)
+        main_page = MainPage(driver)
+        main_page.open_main_page()
+        main_page.click_order_button(order_button)
 
         order_page = OrderPage(driver)
-        order_page.wait_name()
-
         order_page.set_name(order_data["name"])
         order_page.set_surname(order_data["surname"])
         order_page.set_address(order_data["address"])
@@ -85,18 +71,13 @@ class TestOrder:
         assert order_page.check_success_order_modal()
 
         order_page.click_order_status_button()
+        order_page.wait_is_track_page_opened()
 
-        track_page = TrackPage(driver)
-        track_page.wait_is_track_page_opened()
+        main_page.click_scooter_logo()
 
-        base_page = BasePage(driver)
-        base_page.click_scooter_logo()
+        assert main_page.is_main_page_opened()
 
-        with allure.step("Проверяем, что произошел переход на главную страницу"):
-            assert "qa-scooter.praktikum-services.ru" in driver.current_url
+        main_page.click_yandex_logo()
+        main_page.switch_to_new_tab()
 
-        base_page.click_yandex_logo()
-        base_page.switch_to_new_tab()
-
-        with allure.step("Проверяем, что произошел редирект на dzen.ru"):
-            assert "dzen.ru" in driver.current_url
+        assert main_page.is_dzen_page_opened()
